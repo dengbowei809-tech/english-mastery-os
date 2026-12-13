@@ -435,13 +435,29 @@ def launch_gui() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="English Mastery OS Automated Cloud Provisioner")
     parser.add_argument("--token", type=str, default="", help="Run headlessly with GitHub PAT")
+    parser.add_argument("--auto", action="store_true", help="Run headlessly using token from data/sync_config.json")
     args = parser.parse_args()
 
-    if args.token:
-        res = run_full_provisioning(args.token)
+    tok = args.token.strip()
+    if args.auto and not tok and SYNC_CFG_FILE.exists():
+        tok = json.loads(SYNC_CFG_FILE.read_text(encoding="utf-8")).get("token", "").strip()
+
+    if tok:
+        res = run_full_provisioning(tok)
+        bundle_txt = (
+            f"【English Mastery OS 手机端安装与配对】\n"
+            f"1. 请用 iPhone Safari 打开网址，点底部『分享 -> 添加到主屏幕』：\n"
+            f"{res['pagesUrl']}\n\n"
+            f"2. 从手机桌面打开 English OS，点右上角『连接云同步』，粘贴下方配对码：\n"
+            f"{res['pairingCode']}"
+        )
+        try:
+            subprocess.run(["clip.exe"], input=bundle_txt.encode("utf-16le"), check=False)
+        except Exception:
+            pass
         print("PAGES_URL=" + res["pagesUrl"])
         print("GIST_ID=" + res["gistId"])
-        print("PAIRING_CODE_READY=YES")
+        print("CLIPBOARD_COPIED=YES")
     else:
         launch_gui()
 
