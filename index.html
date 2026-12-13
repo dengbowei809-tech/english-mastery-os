@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>English Mastery OS · 母语化英语复利工作台</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English OS" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/app_icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple_touch_icon.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-bg: rgba(56, 189, 248, 0.14);
+      --accent: #a78bfa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --code-bg: #0b1120;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-bg: rgba(2, 132, 199, 0.1);
+      --accent: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-top: env(safe-area-inset-top);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 18.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    button, select, input, textarea {
+      font-family: inherit; font-size: 13.5px; color: var(--text);
+    }
+    .btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); cursor: pointer; transition: 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500;
+    }
+    .btn:hover { background: var(--panel-hover); border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary); color: #082f49; border-color: var(--primary); font-weight: 600;
+    }
+    body.light .btn-primary { color: #ffffff; }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-success { border-color: var(--success); color: var(--success); }
+    .btn-warning { border-color: var(--warning); color: var(--warning); }
+    .btn-danger { border-color: var(--danger); color: var(--danger); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--primary-bg); color: var(--primary);
+    }
+    nav.tabs-desktop {
+      display: flex; gap: 6px; overflow-x: auto; padding: 12px 0;
+      border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer;
+      white-space: nowrap; font-weight: 600; font-size: 13.5px;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--panel); }
+    .tab-btn.active {
+      background: var(--primary-bg); color: var(--primary); border-color: var(--primary);
+    }
+    nav.tabs-mobile { display: none; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 23px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .timer-display {
+      font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em; color: var(--primary); margin: 8px 0;
+    }
+    .checklist-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px;
+      background: var(--code-bg); cursor: pointer;
+    }
+    .checklist-item input[type="checkbox"] { margin-top: 4px; transform: scale(1.2); accent-color: var(--primary); }
+    .checklist-item.done span { text-decoration: line-through; color: var(--muted); }
+    .cloze-sentence {
+      font-size: 18px; line-height: 1.7; padding: 16px; border-radius: 10px;
+      background: var(--code-bg); border: 1px solid var(--border); margin: 12px 0;
+    }
+    .cloze-input {
+      background: var(--panel); border: 1.5px solid var(--primary); border-radius: 6px;
+      padding: 4px 10px; font-size: 16.5px; font-weight: 700; width: 165px; color: var(--primary);
+    }
+    .detail-box {
+      background: var(--code-bg); border-left: 3px solid var(--accent);
+      padding: 12px 14px; border-radius: 6px; margin-top: 12px; font-size: 13.5px;
+    }
+    .detail-box p { margin: 6px 0; }
+    input[type="text"], input[type="password"], textarea, select {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; width: 100%;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .syntax-box {
+      font-size: 15px; line-height: 1.85; padding: 14px 15px;
+      background: var(--code-bg); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .syntax-box .core { background: rgba(52, 211, 153, 0.2); color: var(--success); font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .syntax-box .pivot { background: rgba(251, 191, 36, 0.22); color: var(--warning); font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .syntax-box .mod { color: var(--muted); }
+    .chapter-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 11px 13px; border: 1px solid var(--border);
+      border-radius: 9px; margin-bottom: 8px; background: var(--code-bg);
+    }
+    .phrase-card {
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--code-bg); margin-bottom: 10px;
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 200; backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 84px; right: 18px; background: var(--primary);
+      color: #082f49; font-weight: 700; padding: 10px 16px; border-radius: 9px;
+      display: none; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    body.light .toast { color: #fff; }
+    a.ext-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    a.ext-link:hover { text-decoration: underline; }
+
+    /* iOS / Mobile Specific Layout */
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); }
+      .brand p { display: none; }
+      .brand h1 { font-size: 16.5px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-value { font-size: 19px; }
+      nav.tabs-desktop { display: none; }
+      nav.tabs-mobile {
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0;
+        background: var(--panel); border-top: 1px solid var(--border);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        z-index: 150;
+      }
+      .m-tab {
+        background: transparent; border: none; color: var(--muted);
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 11px; font-weight: 600; padding: 4px 2px; cursor: pointer;
+      }
+      .m-tab .ico { font-size: 18px; line-height: 1.1; }
+      .m-tab.active { color: var(--primary); }
+      /* Prevent iOS Safari input auto-zoom */
+      input[type="text"], input[type="password"], textarea, select, .cloze-input {
+        font-size: 16px !important;
+      }
+      .btn { min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="assets/app_icon.png" alt="App Icon" />
+        <div>
+          <h1>English Mastery OS</h1>
+          <p>CFA 词根锚点 · 《1984》原著心流 · 跨境结算 SSCI 语料 · 90s 费曼听说</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="cloudSyncBtn" onclick="openSyncModal()">☁️ <span id="syncStatusText">连接云同步</span></button>
+        <button class="btn" onclick="triggerCloudSync(true)" title="立即与云端同步合并">🔄</button>
+        <button class="btn" id="mvpToggleBtn" onclick="toggleMvpMode()">⚡ 15m保底</button>
+        <button class="btn" onclick="toggleTheme()" title="切换深浅主题">🌗</button>
+      </div>
+    </header>
+
+    <nav class="tabs-desktop">
+      <button class="tab-btn active" data-tab="cockpit" onclick="switchTab('cockpit')">⏱️ 今日 60m 巡航舱</button>
+      <button class="tab-btn" data-tab="vocab" onclick="switchTab('vocab')">🧬 母语词根 & Cloze 闪卡</button>
+      <button class="tab-btn" data-tab="orwell" onclick="switchTab('orwell')">📖 《1984》母语伴读舱</button>
+      <button class="tab-btn" data-tab="ssci" onclick="switchTab('ssci')">📑 外刊 & SSCI 逆向句型库</button>
+      <button class="tab-btn" data-tab="speaking" onclick="switchTab('speaking')">🎙️ 90秒费曼口语 & AI 重构</button>
+    </nav>
+
+    <!-- TAB 1: COCKPIT -->
+    <section id="tab-cockpit" class="tab-pane active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-label">已稳固掌握高阶词</div>
+          <div class="stat-value" id="kpiVocab">0 / 56</div>
+          <div class="stat-sub">CFA 锚点 + 1984 + GMAT/GRE</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">《1984》通关进度</div>
+          <div class="stat-value" id="kpi1984">0 / 18</div>
+          <div class="stat-sub">Part 1–3 + Newspeak 附录</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">SSCI 跨境结算骨架句</div>
+          <div class="stat-value" id="kpiPhrases">10</div>
+          <div class="stat-sub">一键复制进 Working Paper</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">90s 费曼口语累计</div>
+          <div class="stat-value" id="kpiSpeeches">0 次</div>
+          <div class="stat-sub">雅思 7.0 / APS / 慕尼黑面试</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;font-size:16px;">🎯 模块专注计时器</h3>
+            <span class="badge" id="modeBadge">日常巡航态 · 60m</span>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="setTimer(15, '15m 词根与 Anki Cloze 检索')">15m 词汇</button>
+            <button class="btn" onclick="setTimer(15, '15m 《1984》或《经济学人》心流阅读')">15m 阅读</button>
+            <button class="btn" onclick="setTimer(10, '10m 连读跟读 + 90秒费曼复述')">10m 听说</button>
+            <button class="btn" onclick="setTimer(20, '20m Odd Lots / FT 播客浸泡')">20m 播客</button>
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--muted);" id="timerTaskName">当前模块：15m 词根与 Anki Cloze 检索</div>
+          <div class="timer-display" id="timerClock">15:00</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="timerStartBtn" onclick="startPauseTimer()">▶ 开始专注</button>
+            <button class="btn" onclick="resetTimer()">↺ 重置</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;">✅ 今日双端同步切片清单</h3>
+            <span style="font-size:12px;color:var(--muted);" id="todayDateLabel"></span>
+          </div>
+          <div id="dailyChecklistBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOCAB -->
+    <section id="tab-vocab" class="tab-pane">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
+            <select id="deckFilter" onchange="filterDeck()" style="max-width:320px;">
+              <option value="ALL">全部词库 (CFA 锚点 + 1984 + GMAT/GRE)</option>
+              <option value="CFA_Anchor_GRE">⚓ CFA 金融熟词锚点 → GRE 高阶词簇</option>
+              <option value="Orwell_1984_Part1">📖 《1984》第一部核心高阶词</option>
+              <option value="GMAT_IELTS_SSCI">🧠 GMAT 逻辑算子 & 雅思/SSCI 词块</option>
+              <option value="CUSTOM">✨ 我在阅读中自建的新词卡</option>
+            </select>
+            <label style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="hideMasteredToggle" onchange="filterDeck()" /> 仅看未掌握
+            </label>
+          </div>
+          <button class="btn" onclick="exportAnkiTsv()">📥 导出 Anki (.tsv)</button>
+        </div>
+
+        <div id="flashcardArea" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);">
+            <span id="cardCounter">Card 1 / 56</span>
+            <span id="cardStatusBadge" class="badge">新词待检索</span>
+          </div>
+          <div class="cloze-sentence" id="cardFrontSentence"></div>
+          <div style="font-size:13.5px;color:var(--muted);margin-bottom:12px;" id="cardEnHint"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" onclick="checkOrRevealCard()">👁️ 检验拼写 / 展开词根</button>
+            <button class="btn" onclick="prevCard()">← 上一张</button>
+            <button class="btn" onclick="nextCard()">下一张 →</button>
+          </div>
+
+          <div id="cardBackDetail" class="detail-box" style="display:none;">
+            <p style="font-size:18px;font-weight:700;margin-top:0;"><span id="ansWord" style="color:var(--primary);"></span> <small id="ansPos" style="color:var(--muted);"></small> · <span class="badge" id="ansPolarity"></span></p>
+            <p><b>⚓ 词根 / CFA & 《1984》锚点：</b><span id="ansAnchor"></span></p>
+            <p><b>🔗 母语高频搭配（Collocations）：</b><i id="ansColloc"></i></p>
+            <p><b>🧭 GRE 同反义光谱：</b><span id="ansSynAnt"></span></p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-danger" onclick="gradeCard('learning')">🔄 需重来</button>
+              <button class="btn btn-warning" onclick="gradeCard('review')">🤔 模糊</button>
+              <button class="btn btn-success" onclick="gradeCard('mastered')">✅ 稳固掌握</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">➕ 随手录入《1984》或外刊偶遇新词（双端自动同步）</h3>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="newWord" placeholder="目标单词（如 palimpsest）" />
+          <input type="text" id="newPolarity" placeholder="词性与褒贬色彩（如 n. [Academic] 或 v. [-]）" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="newEnDef" placeholder="朗文 LDOCE / Vocabulary.com 英英释义（切勿只写中文！）" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="newSentence" placeholder="含语境原句，用 {单词} 标记挖空处，如: All history was a {palimpsest}..." />
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="newAnchor" placeholder="词根或熟词挂钩 / 出处章节" />
+          <input type="text" id="newColloc" placeholder="地道词块搭配与同反义词" />
+        </div>
+        <button class="btn btn-primary" onclick="addCustomCard()">保存并同步至词库</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: 1984 COMPANION -->
+    <section id="tab-orwell" class="tab-pane">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;font-size:16px;">🔬 长难句“母语主干剥离”训练器（《1984》& 金融顶刊）</h3>
+            <div style="font-size:12.5px;color:var(--muted);">过滤修饰挂件、零中文翻译直抓主干骨架（直通 GRE / GMAT 阅读速度）</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="syntaxSampleSelect" onchange="renderSyntaxSample()" style="width:auto;max-width:260px;"></select>
+            <button class="btn btn-primary" onclick="toggleSyntaxHighlight()" id="syntaxToggleBtn">✨ 高亮主干骨架</button>
+          </div>
+        </div>
+        <div id="syntaxContent" class="syntax-box"></div>
+        <div id="syntaxTakeaway" style="margin-top:10px;font-size:13px;color:var(--primary);display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px;">📖 《1984》全书心流关卡 & 章前 3 分钟扫障词</h3>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);">每页查词不超过 3 次！iPhone 上看完一章打勾，回电脑打开自动同步。</p>
+        <div id="chapters1984List"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SSCI & JOURNALS -->
+    <section id="tab-ssci" class="tab-pane">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3 style="margin:0;font-size:16px;">⏱️ SSCI 期刊“三遍逆向拆解法”引导器</h3>
+            <div style="font-size:12.5px;color:var(--muted);">适用刊物：<i>JEP</i> · <i>Finance Research Letters</i> · <i>Economics Letters</i> · <i>BIS</i></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="startSsciPass(1)">Pass 1 · 10m 鸟瞰</button>
+            <button class="btn" onclick="startSsciPass(2)">Pass 2 · 20m 计量</button>
+            <button class="btn" onclick="startSsciPass(3)">Pass 3 · 10m 偷句型</button>
+          </div>
+        </div>
+        <div id="ssciPassGuide" class="detail-box" style="margin-top:10px;">
+          <b>Pass 1（10 分钟鸟瞰）：</b>只读 Title → Abstract → Intro 最后两段（寻找 <i>"This paper contributes to..."</i>）→ 所有图表标题 → Conclusion。合上论文能说出它的 <b>Research Gap</b> 即达标！
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:16px;">🏛️ 跨境结算 & 金融经济学母语学术句型库</h3>
+          <input type="text" id="phraseSearch" oninput="renderPhrases()" placeholder="搜索关键词（如 DiD, MiCA, mechanism...）" style="max-width:290px;" />
+        </div>
+        <div id="phraseList"></div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <h4 style="margin:0 0 8px;font-size:14px;">➕ 存入我摘录的母语骨架句（双端自动同步）</h4>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="text" id="newPhraseSec" placeholder="归属模块（如 2. Intro & Research Gap）" />
+            <input type="text" id="newPhraseNote" placeholder="用法备注（如 指出监管碎片化痛点）" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="newPhraseEn" placeholder="输入可复用的英文骨架句..." style="flex:1;min-width:220px;" />
+            <button class="btn btn-primary" onclick="addCustomPhrase()">存入语料库</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 90s SPEAKING -->
+    <section id="tab-speaking" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">🎙️ Step 1 & 2：抽取实战题 + 90 秒脱稿费曼录音</h3>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <select id="speakCatSelect" onchange="pickPromptByCat()" style="flex:1;min-width:180px;">
+              <option value="ALL">全部四大实战题库</option>
+              <option value="1984 原著思辨">📖 《1984》原著深度思辨</option>
+              <option value="雅思 Part 3 高频">🎯 雅思口语 Part 3 政经科技</option>
+              <option value="APS 全英专业面谈">🇩🇪 APS 留德审核全英专业课必考</option>
+              <option value="慕尼黑 HiWi / 学生工面试">💼 慕尼黑 LMU/ifo HiWi & 学生工面试</option>
+            </select>
+            <button class="btn" onclick="randomSpeakPrompt()">🎲 随机换题</button>
+          </div>
+
+          <div class="cloze-sentence" style="font-size:15.5px;margin:10px 0;" id="activeSpeakPrompt"></div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            💡 <b>90 秒三段式母语结构：</b>① Core Claim (亮核心机制) → ② Causal Chain / Example (因果推导) → ③ Nuance / Limitation (边界条件)
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px;background:var(--code-bg);border-radius:10px;border:1px solid var(--border);">
+            <div class="timer-display" id="speakTimer" style="font-size:32px;margin:0;">01:30</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="recordBtn" onclick="toggleRecording()">🔴 开始 90s 录音</button>
+              <button class="btn" onclick="resetSpeakTimer()">↺ 重置</button>
+            </div>
+          </div>
+          <audio id="audioPlayback" controls playsinline style="width:100%;margin-top:12px;display:none;"></audio>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">🤖 Step 3：一键生成 AI 母语双语域重构指令</h3>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">
+            在电脑或 iPhone（可直接点键盘右下角🎤英文语音听写！）输入你刚才 90 秒说的英文内容，一键复制重构指令获取<b>「地道母语对谈版」+「欧洲金融机构汇报版」</b>。
+          </p>
+          <textarea id="userSpeechDraft" rows="6" placeholder="在此输入或用 iPhone 键盘麦克风转写你刚才 90 秒说的英文原稿..."></textarea>
+          <div style="margin-top:10px;">
+            <button class="btn btn-primary" onclick="copyAiRefactorPrompt()" style="width:100%;">📋 复制 AI 母语重构指令（复述打卡 +1）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- iOS / Mobile Bottom Tab Navigation -->
+  <nav class="tabs-mobile">
+    <button class="m-tab active" data-tab="cockpit" onclick="switchTab('cockpit')"><span class="ico">⏱️</span><span>巡航</span></button>
+    <button class="m-tab" data-tab="vocab" onclick="switchTab('vocab')"><span class="ico">🧬</span><span>闪卡</span></button>
+    <button class="m-tab" data-tab="orwell" onclick="switchTab('orwell')"><span class="ico">📖</span><span>1984</span></button>
+    <button class="m-tab" data-tab="ssci" onclick="switchTab('ssci')"><span class="ico">📑</span><span>语料</span></button>
+    <button class="m-tab" data-tab="speaking" onclick="switchTab('speaking')"><span class="ico">🎙️</span><span>口语</span></button>
+  </nav>
+
+  <!-- Cloud Sync Modal -->
+  <div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:17px;">☁️ 电脑 ↔ iPhone 云端实时同步设置</h3>
+        <button class="btn" onclick="closeSyncModal()" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="syncModalBanner" class="detail-box" style="margin-top:0;margin-bottom:14px;">
+        状态检测中...
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <h4 style="margin:0 0 6px;font-size:14px;">方式一：iPhone / 第二台设备 3 秒极速配对</h4>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">
+          ⚠️ <b>iPhone 必看提醒：</b>请先用 iPhone <b>Safari</b> 打开你的 GitHub Pages 网址 → 点底部<b>「分享 → 添加到主屏幕」</b> → 从手机桌面打开 <b>English OS</b> 图标后再粘贴下方配对码（避免 Safari 与桌面 App 存储隔离）。
+        </p>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="copyPairingCode()" style="flex:1;">📱 从本机复制一键配对码</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="password" id="pairCodeInput" placeholder="在 iPhone 上粘贴 EMOS1:... 配对码" />
+          <button class="btn btn-primary" onclick="applyPairingCode()" style="white-space:nowrap;">⚡ 配对同步</button>
+        </div>
+      </div>
+
+      <div style="padding-top:14px;border-top:1px solid var(--border);">
+        <h4 style="margin:0 0 6px;font-size:14px;">方式二：在电脑端首次初始化 GitHub 私有云同步仓</h4>
+        <ol style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--muted);">
+          <li>点击打开 <a class="ext-link" href="https://github.com/settings/tokens/new?description=EnglishMasteryOS-Sync&scopes=gist" target="_blank" rel="noopener">GitHub Token 创建页（已自动仅勾选 gist 权限）</a>，有效期选 <i>No expiration</i>，滑到底点 <b>Generate token</b>；</li>
+          <li>把生成的 <code>ghp_...</code> 粘贴到下方，点击<b>「一键创建私有同步仓」</b>即可永久免费同步（密钥仅保存在你本机与手机本地，绝不上传公开代码库）。</li>
+        </ol>
+        <div style="margin-bottom:8px;">
+          <input type="password" id="ghTokenInput" placeholder="粘贴 GitHub Token (ghp_...，仅需 gist 权限)" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="ghGistIdInput" placeholder="私有 Gist ID（首次开通请留空，系统将自动创建）" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <button class="btn btn-primary" onclick="initOrConnectGist()">🚀 一键创建/连接私有同步仓</button>
+          <button class="btn btn-danger" onclick="disconnectCloudSync()">断开本机云连接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">已复制！</div>
+
+  <script src="assets/study_data.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const STORAGE_KEY = "english_mastery_os_state_v2";
+    const LEGACY_KEY = "english_mastery_os_state_v1";
+    const SYNC_CFG_KEY = "english_mastery_os_sync_cfg_v1";
+    const GIST_FILENAME = "english_mastery_os_state.json";
+    const RAW_DATA = window.ENGLISH_OS_DATA || { cards: [], chapters1984: [], syntacticSamples: [], phrasebank: [], speakingPrompts: [] };
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    let syncConfig = { token: "", gistId: "", lastSyncAt: 0 };
+    let isLocalDesktopServer = false;
+    let syncDebounceTimer = null;
+    let syncInFlight = false;
+
+    function createEmptyState() {
+      return {
+        schemaVersion: 2,
+        updatedAt: 0,
+        theme: "dark",
+        mvpMode: false,
+        cardGrades: {},      // cardId -> { level, ts }
+        customCards: [],     // [{ id, word, ..., ts }]
+        chaptersDone: {},    // chId -> { done, ts }
+        customPhrases: [],   // [{ id, section, en, note, ts }]
+        baseSpeechCount: 0,
+        speechIds: [],       // unique session IDs so iPhone + PC speeches always sum cleanly
+        dailyChecks: {}      // taskId -> { done, date, ts }
+      };
+    }
+
+    let state = createEmptyState();
+
+    // Normalize v1 or partial state into timestamped v2 structure
+    function normalizeState(raw) {
+      const base = createEmptyState();
+      if (!raw || typeof raw !== "object") return base;
+      base.updatedAt = Number(raw.updatedAt || 0);
+      base.theme = raw.theme === "light" ? "light" : "dark";
+      base.mvpMode = !!raw.mvpMode;
+
+      if (raw.cardGrades && typeof raw.cardGrades === "object") {
+        for (const [k, v] of Object.entries(raw.cardGrades)) {
+          if (typeof v === "string") base.cardGrades[k] = { level: v, ts: 1 };
+          else if (v && typeof v === "object" && v.level) base.cardGrades[k] = { level: v.level, ts: Number(v.ts || 1) };
+        }
+      }
+      if (raw.chaptersDone && typeof raw.chaptersDone === "object") {
+        for (const [k, v] of Object.entries(raw.chaptersDone)) {
+          if (typeof v === "boolean") base.chaptersDone[k] = { done: v, ts: 1 };
+          else if (v && typeof v === "object") base.chaptersDone[k] = { done: !!v.done, ts: Number(v.ts || 1) };
+        }
+      }
+      if (Array.isArray(raw.customCards)) {
+        base.customCards = raw.customCards.map(c => Object.assign({}, c, { id: c.id || ("cust-" + c.word), ts: Number(c.ts || 1) }));
+      }
+      if (Array.isArray(raw.customPhrases)) {
+        base.customPhrases = raw.customPhrases.map(p => Object.assign({}, p, { id: p.id || ("ph-" + btoa(unescape(encodeURIComponent(p.en))).slice(0, 14)), ts: Number(p.ts || 1) }));
+      }
+      base.baseSpeechCount = Number(raw.baseSpeechCount !== undefined ? raw.baseSpeechCount : (raw.speechCount || 0));
+      base.speechIds = Array.isArray(raw.speechIds) ? Array.from(new Set(raw.speechIds)) : [];
+
+      const today = todayStr();
+      if (raw.dailyChecks && typeof raw.dailyChecks === "object") {
+        for (const [k, v] of Object.entries(raw.dailyChecks)) {
+          if (typeof v === "boolean") {
+            base.dailyChecks[k] = { done: v, date: today, ts: 1 };
+          } else if (v && typeof v === "object" && v.date === today) {
+            base.dailyChecks[k] = { done: !!v.done, date: v.date, ts: Number(v.ts || 1) };
+          }
+        }
+      }
+      return base;
+    }
+
+    // Conflict-free per-item timestamped merge (CRDT Last-Write-Wins per item + Set Union)
+    function mergeStates(localRaw, remoteRaw) {
+      const a = normalizeState(localRaw);
+      const b = normalizeState(remoteRaw);
+      const out = createEmptyState();
+      const aNewer = (a.updatedAt || 0) >= (b.updatedAt || 0);
+      out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+      out.theme = aNewer ? a.theme : b.theme;
+      out.mvpMode = aNewer ? a.mvpMode : b.mvpMode;
+
+      // Merge cardGrades per cardId
+      const cardKeys = new Set([...Object.keys(a.cardGrades), ...Object.keys(b.cardGrades)]);
+      cardKeys.forEach(k => {
+        const va = a.cardGrades[k], vb = b.cardGrades[k];
+        if (!va) out.cardGrades[k] = vb;
+        else if (!vb) out.cardGrades[k] = va;
+        else out.cardGrades[k] = (va.ts >= vb.ts) ? va : vb;
+      });
+
+      // Merge chaptersDone per chapterId
+      const chKeys = new Set([...Object.keys(a.chaptersDone), ...Object.keys(b.chaptersDone)]);
+      chKeys.forEach(k => {
+        const va = a.chaptersDone[k], vb = b.chaptersDone[k];
+        if (!va) out.chaptersDone[k] = vb;
+        else if (!vb) out.chaptersDone[k] = va;
+        else out.chaptersDone[k] = (va.ts >= vb.ts) ? va : vb;
+      });
+
+      // Union customCards by id
+      const cardMap = new Map();
+      [...a.customCards, ...b.customCards].forEach(c => {
+        const prev = cardMap.get(c.id);
+        if (!prev || (c.ts || 0) >= (prev.ts || 0)) cardMap.set(c.id, c);
+      });
+      out.customCards = Array.from(cardMap.values());
+
+      // Union customPhrases by id
+      const phMap = new Map();
+      [...a.customPhrases, ...b.customPhrases].forEach(p => {
+        const prev = phMap.get(p.id);
+        if (!prev || (p.ts || 0) >= (prev.ts || 0)) phMap.set(p.id, p);
+      });
+      out.customPhrases = Array.from(phMap.values()).sort((x, y) => (y.ts || 0) - (x.ts || 0));
+
+      // Union speechIds
+      out.baseSpeechCount = Math.max(a.baseSpeechCount || 0, b.baseSpeechCount || 0);
+      out.speechIds = Array.from(new Set([...a.speechIds, ...b.speechIds]));
+
+      // Merge today's dailyChecks
+      const today = todayStr();
+      const dcKeys = new Set([...Object.keys(a.dailyChecks), ...Object.keys(b.dailyChecks)]);
+      dcKeys.forEach(k => {
+        const va = a.dailyChecks[k], vb = b.dailyChecks[k];
+        const cand = (!va) ? vb : ((!vb) ? va : (va.ts >= vb.ts ? va : vb));
+        if (cand && cand.date === today) out.dailyChecks[k] = cand;
+      });
+
+      return out;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function setSyncBadge(text) {
+      document.getElementById("syncStatusText").textContent = text;
+    }
+
+    async function loadInitialState() {
+      // 1. Browser localStorage (v2 or migrate v1)
+      try {
+        const v2 = localStorage.getItem(STORAGE_KEY);
+        const v1 = localStorage.getItem(LEGACY_KEY);
+        if (v2) state = normalizeState(JSON.parse(v2));
+        else if (v1) state = normalizeState(JSON.parse(v1));
+      } catch (e) {}
+
+      try {
+        const cfg = localStorage.getItem(SYNC_CFG_KEY);
+        if (cfg) syncConfig = Object.assign(syncConfig, JSON.parse(cfg));
+      } catch (e) {}
+
+      // 2. Local Windows Desktop Server persistence (/api/state & /api/sync-config)
+      if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+        try {
+          const resp = await fetch("/api/state");
+          if (resp.ok) {
+            isLocalDesktopServer = true;
+            const diskState = await resp.json();
+            if (diskState && Object.keys(diskState).length > 0) {
+              state = mergeStates(state, diskState);
+            }
+          }
+          const cfgResp = await fetch("/api/sync-config");
+          if (cfgResp.ok) {
+            const diskCfg = await cfgResp.json();
+            if (diskCfg && diskCfg.token) {
+              syncConfig = Object.assign(syncConfig, diskCfg);
+              localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+            }
+          }
+        } catch (e) {}
+      }
+
+      applyTheme();
+      renderAll();
+      persistLocalOnly();
+
+      if (syncConfig.token && syncConfig.gistId) {
+        setSyncBadge("同步中...");
+        await triggerCloudSync(false);
+      } else {
+        setSyncBadge(isLocalDesktopServer ? "本机已存 · 点此配云同步" : "连接云同步");
+      }
+    }
+
+    function persistLocalOnly() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (isLocalDesktopServer) {
+        fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        }).catch(() => {});
+      }
+      updateKpis();
+    }
+
+    function saveSyncConfig() {
+      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig)); } catch (e) {}
+      if (isLocalDesktopServer) {
+        fetch("/api/sync-config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(syncConfig)
+        }).catch(() => {});
+      }
+    }
+
+    function recordMutation() {
+      state.updatedAt = Date.now();
+      persistLocalOnly();
+      if (syncConfig.token && syncConfig.gistId) {
+        setSyncBadge("待上传...");
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => triggerCloudSync(false), 1200);
+      }
+    }
+
+    // ---------------- GITHUB PRIVATE GIST SYNC ----------------
+    async function triggerCloudSync(manualToast) {
+      if (!syncConfig.token || !syncConfig.gistId) {
+        if (manualToast) openSyncModal();
+        return;
+      }
+      if (syncInFlight) return;
+      syncInFlight = true;
+      setSyncBadge("同步中...");
+      try {
+        const headers = {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${syncConfig.token}`
+        };
+        const getResp = await fetch(`https://api.github.com/gists/${syncConfig.gistId}?t=${Date.now()}`, { headers, cache: "no-store" });
+        if (!getResp.ok) throw new Error(`Gist 读取失败 (${getResp.status})`);
+        const gist = await getResp.json();
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+        let remoteState = null;
+        if (fileObj && fileObj.content) {
+          try { remoteState = JSON.parse(fileObj.content); } catch (e) {}
+        }
+
+        const merged = remoteState ? mergeStates(state, remoteState) : state;
+        state = merged;
+        applyTheme();
+        renderAll();
+        persistLocalOnly();
+
+        // Push merged state back to Gist so both sides converge
+        const remoteJsonStr = remoteState ? JSON.stringify(normalizeState(remoteState)) : "";
+        const mergedJsonStr = JSON.stringify(merged);
+        if (remoteJsonStr !== mergedJsonStr) {
+          const patchResp = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
+            method: "PATCH",
+            headers: Object.assign({ "Content-Type": "application/json" }, headers),
+            body: JSON.stringify({
+              description: "English Mastery OS - Cross-Device Sync State (PC & iPhone)",
+              files: { [GIST_FILENAME]: { content: JSON.stringify(merged, null, 2) } }
+            })
+          });
+          if (!patchResp.ok) throw new Error(`Gist 写入失败 (${patchResp.status})`);
+        }
+
+        syncConfig.lastSyncAt = Date.now();
+        saveSyncConfig();
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        setSyncBadge(`已同步 ${hhmm}`);
+        updateSyncModalBanner();
+        if (manualToast) showToast("☁️ 电脑 ↔ iPhone 云端进度已合并同步！");
+      } catch (err) {
+        setSyncBadge(navigator.onLine ? "同步异常" : "离线缓存中");
+        if (manualToast) showToast("⚠️ 同步失败: " + err.message);
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById("ghTokenInput").value = syncConfig.token || "";
+      document.getElementById("ghGistIdInput").value = syncConfig.gistId || "";
+      updateSyncModalBanner();
+      document.getElementById("syncModal").classList.add("open");
+    }
+    function closeSyncModal() {
+      document.getElementById("syncModal").classList.remove("open");
+    }
+    function updateSyncModalBanner() {
+      const el = document.getElementById("syncModalBanner");
+      if (syncConfig.token && syncConfig.gistId) {
+        const shortId = syncConfig.gistId.slice(0, 10) + "...";
+        el.innerHTML = `🟢 <b>私有云同步已激活</b>（Gist ID: <code>${shortId}</code>）。<br>你在 iPhone 或电脑上的每一次刷卡、《1984》章节勾选与新增词句都会按时间戳智能合并，绝不互相覆盖。`;
+      } else {
+        el.innerHTML = `⚪ <b>当前尚未连接云端</b>（进度仅保存在当前设备本地）。完成下方一次性配置后即可开启电脑 ↔ iPhone 全自动同步。`;
+      }
+    }
+
+    async function initOrConnectGist() {
+      const token = document.getElementById("ghTokenInput").value.trim();
+      let gistId = document.getElementById("ghGistIdInput").value.trim();
+      if (!token) { showToast("请先粘贴 GitHub Token！"); return; }
+
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      };
+
+      try {
+        if (!gistId) {
+          showToast("正在自动创建加密私有 Gist...");
+          const createResp = await fetch("https://api.github.com/gists", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              description: "English Mastery OS - Cross-Device Sync State (PC & iPhone)",
+              public: false,
+              files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
+            })
+          });
+          if (!createResp.ok) throw new Error(`Token 校验或创建失败 (${createResp.status})，请确认已勾选 gist 权限`);
+          const created = await createResp.json();
+          gistId = created.id;
+          document.getElementById("ghGistIdInput").value = gistId;
+        }
+
+        syncConfig.token = token;
+        syncConfig.gistId = gistId;
+        saveSyncConfig();
+        await triggerCloudSync(true);
+        updateSyncModalBanner();
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    function copyPairingCode() {
+      if (!syncConfig.token || !syncConfig.gistId) {
+        showToast("请先在本机完成下方云同步初始化！");
+        return;
+      }
+      const payload = JSON.stringify({ t: syncConfig.token, g: syncConfig.gistId });
+      const code = "EMOS1:" + btoa(unescape(encodeURIComponent(payload)));
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("📱 已复制一键配对码！可通过微信文件传输助手发到 iPhone 粘贴");
+      });
+    }
+
+    async function applyPairingCode() {
+      const raw = document.getElementById("pairCodeInput").value.trim();
+      if (!raw.startsWith("EMOS1:")) {
+        showToast("配对码格式不正确（应以 EMOS1: 开头）");
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));
+        if (!decoded.t || !decoded.g) throw new Error("无效配对码");
+        syncConfig.token = decoded.t;
+        syncConfig.gistId = decoded.g;
+        saveSyncConfig();
+        document.getElementById("pairCodeInput").value = "";
+        document.getElementById("ghTokenInput").value = decoded.t;
+        document.getElementById("ghGistIdInput").value = decoded.g;
+        await triggerCloudSync(true);
+        closeSyncModal();
+      } catch (e) {
+        showToast("❌ 配对码解析失败，请重新复制");
+      }
+    }
+
+    function disconnectCloudSync() {
+      syncConfig = { token: "", gistId: "", lastSyncAt: 0 };
+      saveSyncConfig();
+      setSyncBadge("连接云同步");
+      updateSyncModalBanner();
+      showToast("已断开本机云同步连接（本地学习进度完整保留）");
+    }
+
+    // Auto-pull when switching back to app on iPhone or PC
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && syncConfig.token && syncConfig.gistId) {
+        if (Date.now() - (syncConfig.lastSyncAt || 0) > 8000) triggerCloudSync(false);
+      }
+    });
+    window.addEventListener("online", () => {
+      if (syncConfig.token && syncConfig.gistId) triggerCloudSync(false);
+    });
+
+    // ---------------- UI & THEME & TABS ----------------
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      recordMutation();
+    }
+    function applyTheme() {
+      document.body.classList.toggle("light", state.theme === "light");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === name);
+      });
+      document.getElementById("tab-" + name).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ---------------- COCKPIT & TIMER ----------------
+    const CRUISE_TASKS = [
+      { id: "d1", text: "【15m 词汇引擎】过完今日 Cloze 挖空卡（只看英英极性与词根锚点）" },
+      { id: "d2", text: "【15m 心流阅读】推进《1984》半章~一章（或精读 1 篇《经济学人》/ SSCI 切片）" },
+      { id: "d3", text: "【10m 听说闭环】5m 连读跟读 + 完成 1 次 90 秒费曼英文录音" },
+      { id: "d4", text: "【20m 碎片浸泡】通勤/走路泛听 Bloomberg Odd Lots / FT News Briefing" }
+    ];
+    const MVP_TASKS = [
+      { id: "m1", text: "【10m 最小保底】手机或电脑快速过完核心闪卡队列，保持词感不断线" },
+      { id: "m2", text: "【5m 最小保底】路上听 5 分钟英文财经播客，无压力保住连续打卡" }
+    ];
+
+    let timerSeconds = 15 * 60;
+    let timerDefault = 15 * 60;
+    let timerInterval = null;
+
+    function toggleMvpMode() {
+      state.mvpMode = !state.mvpMode;
+      renderChecklist();
+      if (state.mvpMode) setTimer(10, "10m 最小保底闪卡复习");
+      else setTimer(15, "15m 词根与 Anki Cloze 检索");
+      recordMutation();
+    }
+
+    function renderChecklist() {
+      document.getElementById("todayDateLabel").textContent = todayStr();
+      document.getElementById("modeBadge").textContent = state.mvpMode ? "⚡ 保底态 · 15m" : "日常巡航态 · 60m";
+      document.getElementById("mvpToggleBtn").textContent = state.mvpMode ? "🚀 60m巡航" : "⚡ 15m保底";
+      const box = document.getElementById("dailyChecklistBox");
+      const list = state.mvpMode ? MVP_TASKS : CRUISE_TASKS;
+      const today = todayStr();
+      box.innerHTML = list.map(item => {
+        const entry = state.dailyChecks[item.id];
+        const checked = !!(entry && entry.date === today && entry.done);
+        return `<label class="checklist-item ${checked ? 'done' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)" />
+          <span>${item.text}</span>
+        </label>`;
+      }).join("");
+    }
+    function toggleCheck(id, val) {
+      state.dailyChecks[id] = { done: val, date: todayStr(), ts: Date.now() };
+      renderChecklist();
+      recordMutation();
+    }
+
+    function setTimer(mins, label) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerDefault = mins * 60;
+      timerSeconds = timerDefault;
+      document.getElementById("timerTaskName").textContent = "当前模块：" + label;
+      document.getElementById("timerStartBtn").textContent = "▶ 开始专注";
+      updateTimerDisplay();
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerClock").textContent = `${m}:${s}`;
+    }
+    function startPauseTimer() {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "▶ 继续专注";
+        return;
+      }
+      btn.textContent = "⏸ 暂停";
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "▶ 开始专注";
+          showToast("🎉 本模块专注时间达成！");
+        }
+      }, 1000);
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = timerDefault;
+      document.getElementById("timerStartBtn").textContent = "▶ 开始专注";
+      updateTimerDisplay();
+    }
+
+    // ---------------- VOCAB & CLOZE SRS ----------------
+    let activeCards = [];
+    let cardIdx = 0;
+
+    function getCardLevel(id) {
+      const g = state.cardGrades[id];
+      return g ? g.level : "new";
+    }
+
+    function getAllCards() {
+      return [...RAW_DATA.cards, ...(state.customCards || [])];
+    }
+
+    function filterDeck() {
+      const deck = document.getElementById("deckFilter").value;
+      const hideMastered = document.getElementById("hideMasteredToggle").checked;
+      activeCards = getAllCards().filter(c => {
+        if (deck !== "ALL" && c.deck !== deck) return false;
+        if (hideMastered && getCardLevel(c.id) === "mastered") return false;
+        return true;
+      });
+      cardIdx = 0;
+      renderCard();
+    }
+
+    function renderCard() {
+      const frontEl = document.getElementById("cardFrontSentence");
+      const hintEl = document.getElementById("cardEnHint");
+      const backEl = document.getElementById("cardBackDetail");
+      backEl.style.display = "none";
+
+      if (activeCards.length === 0) {
+        document.getElementById("cardCounter").textContent = "0 / 0";
+        frontEl.innerHTML = "🎉 当前筛选下没有待复习卡片！可取消勾选「仅看未掌握」或切换词库。";
+        hintEl.textContent = "";
+        return;
+      }
+      const c = activeCards[cardIdx];
+      document.getElementById("cardCounter").textContent = `Card ${cardIdx + 1} / ${activeCards.length}`;
+      const grade = getCardLevel(c.id);
+      const gradeMap = { new: "新词待检索", learning: "需重来", review: "强化中", mastered: "✅ 已稳固掌握" };
+      document.getElementById("cardStatusBadge").textContent = gradeMap[grade] || "新词待检索";
+
+      const token = "{" + c.word + "}";
+      const inputHtml = `<input type="text" id="clozeGuessInput" class="cloze-input" placeholder="输入挖空词..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') checkOrRevealCard()" />`;
+      if (c.sentence.includes(token)) {
+        frontEl.innerHTML = c.sentence.replace(token, inputHtml);
+      } else {
+        frontEl.innerHTML = c.sentence + " " + inputHtml;
+      }
+      hintEl.innerHTML = `💡 <b>Monolingual Definition (${c.pos}):</b> ${c.en_def}`;
+
+      document.getElementById("ansWord").textContent = c.word;
+      document.getElementById("ansPos").textContent = c.pos;
+      document.getElementById("ansPolarity").textContent = c.polarity;
+      document.getElementById("ansAnchor").textContent = c.root_anchor;
+      document.getElementById("ansColloc").textContent = c.collocations;
+      document.getElementById("ansSynAnt").textContent = c.syn_ant || "-";
+    }
+
+    function checkOrRevealCard() {
+      if (activeCards.length === 0) return;
+      const c = activeCards[cardIdx];
+      const inp = document.getElementById("clozeGuessInput");
+      if (inp) {
+        const val = inp.value.trim().toLowerCase();
+        if (val === c.word.toLowerCase()) {
+          inp.style.borderColor = "var(--success)";
+          inp.style.color = "var(--success)";
+          showToast("✅ 拼写完全精准！");
+        } else if (val.length > 0) {
+          inp.style.borderColor = "var(--warning)";
+          inp.value = `${inp.value} → ${c.word}`;
+        } else {
+          inp.value = c.word;
+        }
+      }
+      document.getElementById("cardBackDetail").style.display = "block";
+    }
+
+    function gradeCard(level) {
+      if (activeCards.length === 0) return;
+      const c = activeCards[cardIdx];
+      state.cardGrades[c.id] = { level, ts: Date.now() };
+      recordMutation();
+      if (document.getElementById("hideMasteredToggle").checked && level === "mastered") {
+        filterDeck();
+      } else {
+        nextCard();
+      }
+    }
+    function nextCard() {
+      if (activeCards.length === 0) return;
+      cardIdx = (cardIdx + 1) % activeCards.length;
+      renderCard();
+    }
+    function prevCard() {
+      if (activeCards.length === 0) return;
+      cardIdx = (cardIdx - 1 + activeCards.length) % activeCards.length;
+      renderCard();
+    }
+
+    function addCustomCard() {
+      const word = document.getElementById("newWord").value.trim();
+      const polarity = document.getElementById("newPolarity").value.trim() || "[Custom]";
+      const en_def = document.getElementById("newEnDef").value.trim();
+      let sentence = document.getElementById("newSentence").value.trim();
+      const root_anchor = document.getElementById("newAnchor").value.trim() || "阅读偶遇自建卡";
+      const collocations = document.getElementById("newColloc").value.trim() || "-";
+
+      if (!word || !en_def) {
+        showToast("请至少填写目标单词与英英释义！");
+        return;
+      }
+      if (!sentence) sentence = `Context example with {${word}}.`;
+      else if (!sentence.includes("{" + word + "}")) {
+        const regex = new RegExp(`\\b${word}\\b`, "i");
+        if (regex.test(sentence)) sentence = sentence.replace(regex, `{${word}}`);
+      }
+
+      const now = Date.now();
+      state.customCards.push({
+        id: "cust-" + now,
+        ts: now,
+        word, pos: "", deck: "CUSTOM", polarity, root_anchor, en_def, sentence,
+        collocations, syn_ant: "User Mined", tags: "Custom_Mined"
+      });
+      ["newWord", "newPolarity", "newEnDef", "newSentence", "newAnchor", "newColloc"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      recordMutation();
+      filterDeck();
+      showToast("✨ 已加入词库并同步至云端！");
+    }
+
+    function exportAnkiTsv() {
+      const lines = ["#separator:tab", "#html:true", "#notetype:Cloze", "#tags column:3"];
+      getAllCards().forEach(c => {
+        const ph = "{" + c.word + "}";
+        const tok = `{{c1::${c.word}::${c.pos} ${c.en_def}}}`;
+        const front = c.sentence.includes(ph) ? c.sentence.replace(ph, tok) : `${c.sentence} — ${tok}`;
+        const back = `<b>Polarity:</b> ${c.polarity}<br><b>Anchor:</b> ${c.root_anchor}<br><b>Collocations:</b> ${c.collocations}<br><b>Network:</b> ${c.syn_ant || ''}`;
+        lines.push(`${front.replace(/\t|\n/g, " ")}\t${back.replace(/\t|\n/g, " ")}\t${c.tags || 'Custom'}`);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cfa_gre_1984_cloze_latest.tsv";
+      a.click();
+      showToast("📥 已导出最新 Anki .tsv 牌组！");
+    }
+
+    // ---------------- 1984 COMPANION ----------------
+    let syntaxHighlighted = false;
+
+    function initSyntaxSelect() {
+      const sel = document.getElementById("syntaxSampleSelect");
+      sel.innerHTML = RAW_DATA.syntacticSamples.map((s, i) => `<option value="${i}">${s.title}</option>`).join("");
+      renderSyntaxSample();
+    }
+    function renderSyntaxSample() {
+      const idx = Number(document.getElementById("syntaxSampleSelect").value || 0);
+      const item = RAW_DATA.syntacticSamples[idx];
+      if (!item) return;
+      document.getElementById("syntaxContent").innerHTML = syntaxHighlighted ? item.highlighted : item.raw;
+      const tk = document.getElementById("syntaxTakeaway");
+      tk.style.display = syntaxHighlighted ? "block" : "none";
+      tk.textContent = "🧭 " + item.takeaway;
+    }
+    function toggleSyntaxHighlight() {
+      syntaxHighlighted = !syntaxHighlighted;
+      document.getElementById("syntaxToggleBtn").textContent = syntaxHighlighted ? "↺ 还原纯原文" : "✨ 高亮主干骨架";
+      renderSyntaxSample();
+    }
+
+    function isChapterDone(id) {
+      const entry = state.chaptersDone[id];
+      return !!(entry && entry.done);
+    }
+
+    function renderChapters1984() {
+      const box = document.getElementById("chapters1984List");
+      box.innerHTML = RAW_DATA.chapters1984.map(ch => {
+        const done = isChapterDone(ch.id);
+        return `<div class="chapter-row">
+          <label style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:220px;cursor:pointer;">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChapter('${ch.id}', this.checked)" style="margin-top:5px;transform:scale(1.2);accent-color:var(--primary);" />
+            <div>
+              <div style="font-weight:600;${done ? 'text-decoration:line-through;color:var(--muted);' : ''}">
+                <span class="badge" style="margin-right:6px;">${ch.part}</span>${ch.title}
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                章前扫障词：<code>${ch.words.join(" · ")}</code>
+              </div>
+            </div>
+          </label>
+          <button class="btn" style="font-size:12.5px;" onclick="sendChapterToSpeaking('${ch.id}')">🎙️ 90s复述</button>
+        </div>`;
+      }).join("");
+    }
+    function toggleChapter(id, val) {
+      state.chaptersDone[id] = { done: val, ts: Date.now() };
+      renderChapters1984();
+      recordMutation();
+    }
+    function sendChapterToSpeaking(id) {
+      const ch = RAW_DATA.chapters1984.find(x => x.id === id);
+      if (!ch) return;
+      document.getElementById("activeSpeakPrompt").textContent = `[1984 · ${ch.title}] ${ch.prompt}`;
+      switchTab("speaking");
+      resetSpeakTimer();
+    }
+
+    // ---------------- SSCI & PHRASEBANK ----------------
+    function startSsciPass(num) {
+      const guides = {
+        1: { mins: 10, html: "<b>Pass 1（10 分钟鸟瞰）：</b>只读 Title → Abstract → Intro 最后两段（找 <i>'This paper contributes to...'</i>）→ 所有图表标题 → Conclusion。计时已同步至巡航舱（10:00）！" },
+        2: { mins: 20, html: "<b>Pass 2（20 分钟拆计量识别）：</b>精读 Data & Empirical Strategy。看清作者如何定义核心解释变量、如何用 DiD / IV / 固定效应解决内生性。计时已同步（20:00）！" },
+        3: { mins: 10, html: "<b>Pass 3（10 分钟偷学术句型）：</b>不抄具体结论，专门摘取 2–3 句母语学者写得极漂亮的机制解释或稳健性检验句型，存入下方语料库！" }
+      };
+      const g = guides[num];
+      document.getElementById("ssciPassGuide").innerHTML = g.html;
+      setTimer(g.mins, `SSCI Pass ${num}`);
+      showToast(`已载入 SSCI Pass ${num}（${g.mins} 分钟）`);
+    }
+
+    function getAllPhrases() {
+      return [...(state.customPhrases || []), ...RAW_DATA.phrasebank];
+    }
+    function renderPhrases() {
+      const q = (document.getElementById("phraseSearch").value || "").toLowerCase();
+      const list = getAllPhrases().filter(p =>
+        !q || p.en.toLowerCase().includes(q) || p.section.toLowerCase().includes(q) || p.note.toLowerCase().includes(q)
+      );
+      document.getElementById("phraseList").innerHTML = list.map(p => `
+        <div class="phrase-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="badge">${p.section}</span>
+            <button class="btn" style="padding:3px 9px;font-size:12px;" onclick="copyText(${JSON.stringify(p.en).replace(/"/g, '&quot;')})">📋 复制</button>
+          </div>
+          <div style="font-size:14.5px;font-weight:500;">${p.en}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">💡 ${p.note}</div>
+        </div>
+      `).join("");
+    }
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast("📋 已复制学术句型！"));
+    }
+    function addCustomPhrase() {
+      const section = document.getElementById("newPhraseSec").value.trim() || "Custom Mined";
+      const note = document.getElementById("newPhraseNote").value.trim() || "外刊/文献摘录";
+      const en = document.getElementById("newPhraseEn").value.trim();
+      if (!en) { showToast("请输入英文句型！"); return; }
+      const now = Date.now();
+      state.customPhrases.unshift({ id: "ph-" + now, ts: now, section, en, note });
+      document.getElementById("newPhraseEn").value = "";
+      recordMutation();
+      renderPhrases();
+      showToast("🏛️ 已存入语料库并同步至云端！");
+    }
+
+    // ---------------- 90s SPEAKING (iOS Safari audio/mp4 + PC audio/webm compatible) ----------------
+    let speakSeconds = 90;
+    let speakInterval = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    function pickPromptByCat() {
+      const cat = document.getElementById("speakCatSelect").value;
+      const pool = RAW_DATA.speakingPrompts.filter(p => cat === "ALL" || p.cat === cat);
+      if (pool.length > 0) {
+        const item = pool[0];
+        document.getElementById("activeSpeakPrompt").textContent = `[${item.cat}] ${item.q}`;
+      }
+    }
+    function randomSpeakPrompt() {
+      const cat = document.getElementById("speakCatSelect").value;
+      const pool = RAW_DATA.speakingPrompts.filter(p => cat === "ALL" || p.cat === cat);
+      if (pool.length > 0) {
+        const item = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("activeSpeakPrompt").textContent = `[${item.cat}] ${item.q}`;
+      }
+    }
+
+    function updateSpeakTimerDisplay() {
+      const m = String(Math.floor(speakSeconds / 60)).padStart(2, "0");
+      const s = String(speakSeconds % 60).padStart(2, "0");
+      document.getElementById("speakTimer").textContent = `${m}:${s}`;
+    }
+
+    function getSupportedAudioMime() {
+      if (typeof MediaRecorder === "undefined") return "";
+      const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return "";
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById("recordBtn");
+      if (speakInterval) {
+        clearInterval(speakInterval);
+        speakInterval = null;
+        if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+        btn.textContent = "🔴 重新录 90s";
+        return;
+      }
+
+      speakSeconds = 90;
+      updateSpeakTimerDisplay();
+      btn.textContent = "⏹ 停止录音";
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          const mime = getSupportedAudioMime();
+          mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const actualMime = mediaRecorder.mimeType || mime || "audio/mp4";
+            const blob = new Blob(audioChunks, { type: actualMime });
+            const audioEl = document.getElementById("audioPlayback");
+            audioEl.src = URL.createObjectURL(blob);
+            audioEl.style.display = "block";
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+        } catch (err) {
+          showToast("未开启麦克风权限，已启动纯 90s 倒计时");
+        }
+      }
+
+      speakInterval = setInterval(() => {
+        if (speakSeconds > 0) {
+          speakSeconds--;
+          updateSpeakTimerDisplay();
+        } else {
+          toggleRecording();
+          showToast("⏱️ 90 秒达成！可回听录音或复制重构指令");
+        }
+      }, 1000);
+    }
+
+    function resetSpeakTimer() {
+      if (speakInterval) clearInterval(speakInterval);
+      speakInterval = null;
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+      speakSeconds = 90;
+      updateSpeakTimerDisplay();
+      document.getElementById("recordBtn").textContent = "🔴 开始 90s 录音";
+    }
+
+    function totalSpeeches() {
+      return (state.baseSpeechCount || 0) + (Array.isArray(state.speechIds) ? state.speechIds.length : 0);
+    }
+
+    function copyAiRefactorPrompt() {
+      const topic = document.getElementById("activeSpeakPrompt").textContent;
+      const draft = document.getElementById("userSpeechDraft").value.trim() || "[请在此处粘贴或直接向 AI 发送你的语音要点]";
+      const prompt = `我正在进行 90 秒费曼英语口语复述训练（目标：雅思口语 7.0+ / APS 全英专业面谈 / 慕尼黑 LMU·TUM 学术与金融学生工面试）。\n\n【复述题目】：${topic}\n【我的 90 秒原始口语转写稿】：\n${draft}\n\n请帮我做四步母语级重构：\n1. 诊断我表达中的中式英语（Chinglish）、语法硬伤或逻辑断层；\n2. 重写为【地道母语对谈版（Native Conversational）】，保留我的核心观点，自然融入母语话语标记（如 At its core, The catch here is, What this boils down to is...）；\n3. 重写为【欧洲央行/金融机构/学术面试版（Executive & Academic）】，要求克制、精准、高信息密度；\n4. 提炼 3 个在这个话题下极加分的母语动词词块（Collocations），方便我存入词库。`;
+
+      navigator.clipboard.writeText(prompt).then(() => {
+        state.speechIds.push("sp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6));
+        recordMutation();
+        showToast("📋 已复制重构指令（双端复述累计 +1）！");
+      });
+    }
+
+    function updateKpis() {
+      const totalCards = getAllCards().length;
+      const mastered = Object.values(state.cardGrades).filter(v => v && v.level === "mastered").length;
+      document.getElementById("kpiVocab").textContent = `${mastered} / ${totalCards}`;
+
+      const doneCh = Object.values(state.chaptersDone).filter(v => v && v.done).length;
+      document.getElementById("kpi1984").textContent = `${doneCh} / ${RAW_DATA.chapters1984.length}`;
+
+      document.getElementById("kpiPhrases").textContent = String(getAllPhrases().length);
+      document.getElementById("kpiSpeeches").textContent = `${totalSpeeches()} 次`;
+    }
+
+    function renderAll() {
+      renderChecklist();
+      filterDeck();
+      initSyntaxSelect();
+      renderChapters1984();
+      renderPhrases();
+      if (!document.getElementById("activeSpeakPrompt").textContent) pickPromptByCat();
+      updateKpis();
+    }
+
+    loadInitialState();
+  </script>
+</body>
+</html>

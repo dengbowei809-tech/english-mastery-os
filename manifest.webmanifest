@@ -1,0 +1,25 @@
+{
+  "name": "English Mastery OS",
+  "short_name": "English OS",
+  "description": "Native Vocab SRS, 1984 Companion, SSCI Phrasebank & 90s Feynman Speaking",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "assets/apple_touch_icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Never commit personal sync tokens or local runtime state
+data/user_state.json
+data/sync_config.json
+__pycache__/
+*.pyc
+.DS_Store
