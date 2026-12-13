@@ -452,7 +452,8 @@ def main() -> None:
             f"{res['pairingCode']}"
         )
         try:
-            subprocess.run(["clip.exe"], input=bundle_txt.encode("utf-16le"), check=False)
+            # UTF-16 with BOM (\xff\xfe) is required by Windows clip.exe for Unicode text
+            subprocess.run(["clip.exe"], input=bundle_txt.encode("utf-16"), check=False)
         except Exception:
             pass
         print("PAGES_URL=" + res["pagesUrl"])

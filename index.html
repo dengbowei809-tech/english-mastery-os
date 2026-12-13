@@ -474,7 +474,10 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:17px;">☁️ 电脑 ↔ iPhone 云端实时同步设置</h3>
-        <button class="btn" onclick="closeSyncModal()" style="padding:4px 10px;">✕</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" onclick="forceRefreshApp()" style="padding:4px 9px;font-size:12px;">🔄 升级最新版</button>
+          <button class="btn" onclick="closeSyncModal()" style="padding:4px 10px;">✕</button>
+        </div>
       </div>
       <div id="syncModalBanner" class="detail-box" style="margin-top:0;margin-bottom:14px;">
         状态检测中...
@@ -518,8 +521,10 @@
 
   <script src="assets/study_data.js"></script>
   <script>
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js").then(reg => reg.update()).catch(() => {});
+    } else if ("serviceWorker" in navigator && (location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
     }
 
     const STORAGE_KEY = "english_mastery_os_state_v2";
@@ -947,6 +952,20 @@
       } catch (e) {
         showToast("❌ 配对失败: " + e.message);
       }
+    }
+
+    async function forceRefreshApp() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          for (const k of keys) await caches.delete(k);
+        }
+      } catch (e) {}
+      location.href = location.pathname + "?v=" + Date.now();
     }
 
     function disconnectCloudSync() {

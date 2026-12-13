@@ -38,7 +38,7 @@ class ThreadingWorkbenchServer(socketserver.ThreadingMixIn, socketserver.TCPServ
 
 def is_our_server_running(port: int) -> bool:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=0.45) as resp:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/sync-config", timeout=0.45) as resp:
             return resp.status == 200
     except Exception:
         return False
