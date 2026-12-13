@@ -489,7 +489,7 @@
           <button class="btn" onclick="copyPairingCode()" style="flex:1;">📱 从本机复制一键配对码</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <input type="password" id="pairCodeInput" placeholder="在 iPhone 上粘贴 EMOS1:... 配对码" />
+          <input type="text" id="pairCodeInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="直接粘贴整条微信消息、EMOS1:... 或 ghp_... 均可" />
           <button class="btn btn-primary" onclick="applyPairingCode()" style="white-space:nowrap;">⚡ 配对同步</button>
         </div>
       </div>
@@ -880,25 +880,72 @@
       });
     }
 
+    function extractPairingPayload(inputStr) {
+      const cleaned = (inputStr || "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/：/g, ":").trim();
+      // Case 1: Contains EMOS1:<base64> anywhere (e.g., entire WeChat message bubble copied)
+      const emosMatch = cleaned.match(/EMOS1\s*:\s*([A-Za-z0-9+/=]+)/i);
+      if (emosMatch) {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(emosMatch[1]))));
+        if (decoded && decoded.t && decoded.g) return { token: decoded.t.trim(), gistId: decoded.g.trim() };
+      }
+      // Case 2: iOS double-tap copied only the base64 part after ':' (starts with eyJ...)
+      const b64Match = cleaned.match(/(eyJ[A-Za-z0-9+/=]{20,})/);
+      if (b64Match) {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(b64Match[1]))));
+        if (decoded && decoded.t && decoded.g) return { token: decoded.t.trim(), gistId: decoded.g.trim() };
+      }
+      // Case 3: User pasted raw GitHub PAT (ghp_... or github_pat_...) directly
+      const patMatch = cleaned.match(/(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/);
+      if (patMatch) {
+        return { token: patMatch[1].trim(), gistId: "" };
+      }
+      return null;
+    }
+
     async function applyPairingCode() {
-      const raw = document.getElementById("pairCodeInput").value.trim();
-      if (!raw.startsWith("EMOS1:")) {
-        showToast("配对码格式不正确（应以 EMOS1: 开头）");
+      const raw = document.getElementById("pairCodeInput").value;
+      let parsed = null;
+      try {
+        parsed = extractPairingPayload(raw);
+      } catch (e) {
+        parsed = null;
+      }
+      if (!parsed || !parsed.token) {
+        showToast("未能识别配对码，请复制完整的 EMOS1:... 或 ghp_... 字符串");
         return;
       }
       try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));
-        if (!decoded.t || !decoded.g) throw new Error("无效配对码");
-        syncConfig.token = decoded.t;
-        syncConfig.gistId = decoded.g;
+        let gistId = parsed.gistId;
+        if (!gistId) {
+          // Auto-discover existing english_mastery_os_state.json Gist from user's account
+          showToast("正在通过 Token 自动查找你的私有同步仓...");
+          const resp = await fetch("https://api.github.com/gists?per_page=50", {
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${parsed.token}`
+            }
+          });
+          if (!resp.ok) throw new Error("Token 验证失败 (" + resp.status + ")");
+          const gists = await resp.json();
+          const found = Array.isArray(gists) && gists.find(g => g.files && g.files[GIST_FILENAME]);
+          if (found) gistId = found.id;
+        }
+        if (!gistId) {
+          document.getElementById("ghTokenInput").value = parsed.token;
+          await initOrConnectGist();
+          closeSyncModal();
+          return;
+        }
+        syncConfig.token = parsed.token;
+        syncConfig.gistId = gistId;
         saveSyncConfig();
         document.getElementById("pairCodeInput").value = "";
-        document.getElementById("ghTokenInput").value = decoded.t;
-        document.getElementById("ghGistIdInput").value = decoded.g;
+        document.getElementById("ghTokenInput").value = parsed.token;
+        document.getElementById("ghGistIdInput").value = gistId;
         await triggerCloudSync(true);
         closeSyncModal();
       } catch (e) {
-        showToast("❌ 配对码解析失败，请重新复制");
+        showToast("❌ 配对失败: " + e.message);
       }
     }
 
